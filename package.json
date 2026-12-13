@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "restaurantes": "node scripts/fetch-restaurants.mjs",
-    "build": "node scripts/fetch-restaurants.mjs --se-falhar-continua && vite build",
+    "restaurantes": "python3 scripts/restaurantes_overture.py",
+    "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {

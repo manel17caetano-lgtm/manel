@@ -13,13 +13,20 @@ const COLORS = ["#1d4ea0", "#0b7a8a", "#c2410c", "#9d174d", "#7c2d12", "#3f6212"
 const color = (id) => COLORS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 
 let R = [];              // restaurantes
+let P = {};              // fotografias livres (Wikimedia Commons), por restaurante
 let stats = new Map();   // restaurant -> {n, avg}
 let shown = PAGE, cur = null, pick = 0, user = null;
 
 // ---------- dados ----------
 async function loadRestaurants() {
-  const res = await fetch("/restaurants.json");
+  const [res, pr] = await Promise.all([fetch("/restaurants.json"), fetch("/fotos.json").catch(() => null)]);
   R = await res.json();
+  try {
+    if (pr?.ok) {
+      const j = await pr.json();
+      for (const k in j) if (/^https:\/\/upload\.wikimedia\.org\//.test(j[k].img) && /^https:\/\//.test(j[k].url)) P[k] = j[k];
+    }
+  } catch {}
   const freg = [...new Set(R.map((r) => r.f).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
   const count = new Map();
   R.forEach((r) => r.c.forEach((c) => count.set(c, (count.get(c) || 0) + 1)));
@@ -57,7 +64,7 @@ function filtered() {
   const L = R.filter((r) => (!b || r.f === b) && (!c || r.c.includes(c)) && (!q || (r.n + " " + r.a).toLowerCase().includes(q)))
     .map((r) => ({ r, s: stats.get(r.id) || { n: 0, avg: 0 } }));
   const sorts = {
-    nota: (x, y) => y.s.avg - x.s.avg || y.s.n - x.s.n || x.r.n.localeCompare(y.r.n, "pt"),
+    nota: (x, y) => y.s.avg - x.s.avg || y.s.n - x.s.n || !!P[y.r.id] - !!P[x.r.id] || x.r.n.localeCompare(y.r.n, "pt"),
     num: (x, y) => y.s.n - x.s.n || y.s.avg - x.s.avg,
     nome: (x, y) => x.r.n.localeCompare(y.r.n, "pt"),
   };
@@ -69,7 +76,7 @@ function render() {
   $("count").textContent = `${L.length.toLocaleString("pt-PT")} ${L.length === 1 ? "restaurante" : "restaurantes"}`;
   $("grid").innerHTML = L.length
     ? L.slice(0, shown).map(({ r, s }) => `<button class="card" data-id="${esc(r.id)}">
-<div class="pic" style="background:${color(r.id)}">${esc(r.n[0])}${r.f ? `<small>${esc(r.f)}</small>` : ""}</div>
+${P[r.id] ? `<div class="pic photo"><img src="${esc(P[r.id].img)}" alt="Fotografia de ${esc(r.n)}" loading="lazy">` : `<div class="pic" style="background:${color(r.id)}">${esc(r.n[0])}`}${r.f ? `<small>${esc(r.f)}</small>` : ""}</div>
 <div class="body"><h3>${esc(r.n)}</h3><div class="meta">${esc(r.c.join(", ") || "Restaurante")}</div>
 <div class="score"><span class="big">${s.n ? s.avg.toFixed(1) : "–"}</span><span class="stars">${stars(s.avg)}</span><span class="meta">${plural(s.n)}</span></div>
 ${r.a ? `<div class="meta">${esc(r.a)}</div>` : ""}</div></button>`).join("")
@@ -83,16 +90,17 @@ async function openDetail(id) {
   if (!r) return;
   cur = r; pick = 0; drawPick();
   $("fm").textContent = sb ? "" : "As avaliações ainda não estão ligadas a uma base de dados.";
-  $("dhead").style.background = color(r.id);
+  const ph = P[r.id];
+  $("dhead").style.background = ph ? `linear-gradient(rgba(8,16,36,.15),rgba(8,16,36,.75)),url("${ph.img}") center/cover` : color(r.id);
+  $("dhead").classList.toggle("photo", !!ph);
+  $("dcred").innerHTML = ph ? `Fotografia: ${/^https?:/.test(ph.by) ? "origem externa" : esc(ph.by)} · <a href="${esc(ph.url)}" target="_blank" rel="noopener">${esc(ph.lic)}</a>, via Wikimedia Commons` : "";
   $("dname").textContent = r.n;
   $("dmeta").textContent = [r.c.join(", "), r.f, r.a].filter(Boolean).join(" · ");
-  const osm = `https://www.openstreetmap.org/${{ n: "node", w: "way", r: "relation" }[r.id[0]]}/${r.id.slice(1)}`;
   const links = [];
-  if (r.lat) links.push(`<a href="https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lon}" target="_blank" rel="noopener">Ver no mapa</a>`);
+  if (r.lat) links.push(`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.n)}%20${r.lat},${r.lon}" target="_blank" rel="noopener">Ver no mapa</a>`);
   if (/^https?:\/\//.test(r.w)) links.push(`<a href="${esc(r.w)}" target="_blank" rel="noopener">Site</a>`);
   if (r.p) links.push(`<span>Tel. ${esc(r.p)}</span>`);
   if (r.h) links.push(`<span>Horário: ${esc(r.h)}</span>`);
-  links.push(`<a href="${osm}" target="_blank" rel="noopener">Corrigir dados</a>`);
   $("dlinks").innerHTML = links.join("");
   drawWho();
   if (!$("dlg").open) $("dlg").showModal();
