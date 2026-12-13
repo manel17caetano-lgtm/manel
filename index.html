@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garfo Lisboa · avaliações de restaurantes em Lisboa</title>
+<meta name="description" content="Todos os restaurantes de Lisboa, com avaliações de quem lá comeu. Procura por freguesia ou cozinha e deixa a tua opinião.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header>
+<svg class="tile" aria-hidden="true"><defs><pattern id="az" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="none" stroke="#fff" stroke-width="1.5"/><circle cx="32" cy="32" r="14" fill="none" stroke="#fff" stroke-width="2"/><path d="M32 6l6 12h-12zM32 58l6-12h-12zM6 32l12 6v-12zM58 32l-12 6v-12z" fill="#fff"/><circle cx="32" cy="32" r="4" fill="#fff"/></pattern></defs><rect width="100%" height="100%" fill="url(#az)"/></svg>
+<div class="wrap">
+<nav><b>Garfo <span>Lisboa</span></b><button id="login" class="ghost">Entrar</button></nav>
+<div class="hero">
+<h1>Onde comer bem em Lisboa, dito por quem lá foi</h1>
+<p>Todos os restaurantes da cidade. Procura por freguesia ou tipo de cozinha, vê a nota média e deixa a tua avaliação, com conta ou anónima.</p>
+<div class="filters" role="search">
+<input id="q" type="search" placeholder="Procurar restaurante ou rua…" aria-label="Procurar">
+<select id="fb" aria-label="Freguesia"></select>
+<select id="fc" aria-label="Cozinha"></select>
+<select id="fo" aria-label="Ordenar">
+<option value="nota">Melhor nota</option>
+<option value="num">Mais avaliados</option>
+<option value="nome">Nome (A–Z)</option>
+</select>
+</div>
+</div>
+</div>
+</header>
+
+<main class="wrap">
+<div class="bar"><h2 id="count">A carregar restaurantes…</h2><span class="note" id="status"></span></div>
+<div class="grid" id="grid"></div>
+<div class="more"><button id="more" class="go" hidden>Mostrar mais</button></div>
+</main>
+
+<dialog id="dlg">
+<div class="dhead" id="dhead"><button class="close" id="x" aria-label="Fechar">×</button><h2 id="dname"></h2><div id="dmeta"></div></div>
+<div class="dbody">
+<div class="score"><span class="big" id="davg"></span><span class="stars" id="dstars"></span><span class="meta" id="dnum"></span></div>
+<div class="dist" id="ddist"></div>
+<div class="links" id="dlinks"></div>
+<form id="f">
+<h3>Deixa a tua avaliação</h3>
+<div class="pick" id="pick" role="radiogroup" aria-label="Nota"></div>
+<input id="fn" maxlength="40" placeholder="O teu nome (opcional)">
+<textarea id="ft" maxlength="1000" minlength="3" placeholder="Como foi? Comida, serviço, ambiente…" required></textarea>
+<div class="msg" id="who"></div>
+<button class="go" id="send" type="submit">Publicar avaliação</button>
+<div class="msg" id="fm" role="status"></div>
+</form>
+<div id="drevs"></div>
+</div>
+</dialog>
+
+<dialog id="auth" class="small">
+<form id="af">
+<h3>Entrar ou criar conta</h3>
+<p class="msg">Enviamos-te um link para o email. Não há palavra-passe.</p>
+<input id="ae" type="email" placeholder="o.teu@email.pt" required autocomplete="email">
+<button class="go" type="submit">Enviar link</button>
+<button class="ghost dark" type="button" id="ac">Cancelar</button>
+<div class="msg" id="am" role="status"></div>
+</form>
+</dialog>
+
+<footer><div class="wrap">Garfo Lisboa · Dados dos restaurantes © contribuidores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). As avaliações são da responsabilidade de quem as escreve.</div></footer>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
